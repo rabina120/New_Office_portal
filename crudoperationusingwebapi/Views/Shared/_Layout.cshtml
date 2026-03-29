@@ -1,0 +1,116 @@
+﻿@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    var userEmail = HttpContextAccessor.HttpContext.Session.GetString("UserEmail");
+}
+@{
+    var customerId = HttpContextAccessor.HttpContext.Session.GetString("CustomerId");
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - YourAppName</title>
+
+    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/css/site.css" rel="stylesheet" />
+
+    <style>
+        /* Sidebar styles */
+        #wrapper {
+            display: flex;
+            width: 100%;
+            align-items: stretch;
+        }
+
+        #sidebar-wrapper {
+            min-width: 250px;
+            max-width: 250px;
+            background: #f8f9fa;
+            transition: margin 0.25s ease-out;
+        }
+
+        #wrapper.toggled #sidebar-wrapper {
+            margin-left: -250px;
+        }
+
+        #page-content-wrapper {
+            width: 100%;
+            padding: 20px;
+        }
+
+        /* Navbar brand spacing */
+        .navbar-brand {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div id="wrapper" class="@(string.IsNullOrEmpty(userEmail) ? "" : "toggled")">
+        @* Sidebar visible only if logged in *@
+        @if (!string.IsNullOrEmpty(userEmail))
+        {
+            <div class="border-end" id="sidebar-wrapper">
+                <div class="sidebar-heading bg-primary text-white p-3">
+                    Welcome, @userEmail
+                </div>
+                <div class="list-group list-group-flush">
+                    <a class="list-group-item list-group-item-action" href="@Url.Action("Dashboard", "Customers")">Dashboard</a>
+                    <a class="list-group-item list-group-item-action" href="@Url.Action("Index", "Category")">Category</a>
+                    <a class="list-group-item list-group-item-action" href="@Url.Action("Index", "Product")">Product</a>
+                    <a class="list-group-item list-group-item-action" href="@Url.Action("Index", "Address")">Address</a>
+                    <a class="list-group-item list-group-item-action" href="@Url.Action("ProductByCategory", "Product")">ProductByCategory</a>
+                    <a class="list-group-item list-group-item-action" href="@Url.Action("Logout", "Customers")">Logout</a>
+                </div>
+            </div>
+        }
+
+        <div id="page-content-wrapper" class="flex-grow-1">
+            @* Top navbar visible on all pages *@
+            <nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom">
+                <div class="container-fluid">
+                    @if (!string.IsNullOrEmpty(userEmail))
+                    {
+                        <button class="btn btn-primary" id="menu-toggle">☰</button>
+                        <a class="navbar-brand ms-3" href="@Url.Action("Index", "Home")">MyApp</a>
+                        <span class="ms-auto">Hello, @userEmail</span>
+                    }
+                    else
+                    {
+                        @* <a class="navbar-brand" href="@Url.Action("Index", "Home")">MyApp</a>
+                        <a class="navbar-brand" href="@Url.Action("Index", "AboutUs")">About Us</a>
+                        <a class="navbar-brand" href="@Url.Action("Index", "ContactUS")">Contact US</a>
+                        <a class="navbar-brand" href="@Url.Action("Index", "Product")">Our Product</a> *@
+                        <div class="ms-auto">
+                            <a class="nav-link d-inline" href="@Url.Action("loginCustomer", "Customers")">Login</a>
+                        </div>
+                    }
+                </div>
+            </nav>
+
+            <div class="container-fluid mt-4">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success">@TempData["Success"]</div>
+                }
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        var menuToggle = document.getElementById("menu-toggle");
+        if (menuToggle) {
+            var wrapper = document.getElementById("wrapper");
+            menuToggle.addEventListener("click", function () {
+                wrapper.classList.toggle("toggled");
+            });
+        }
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

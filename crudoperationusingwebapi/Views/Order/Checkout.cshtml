@@ -1,0 +1,107 @@
+﻿@model crudoperationusingwebapi.Models.CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<div class="container mt-4">
+    <h2>Checkout</h2>
+    <hr />
+
+    @if (TempData["Failed"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Failed"]</div>
+    }
+
+    @if (Model?.Cart?.CartItems.Any() == true)
+    {
+        <div class="row">
+            <div class="col-md-7">
+                <h4>Shipping Address</h4>
+                <form asp-action="PlaceOrder" asp-controller="Order" method="post">
+                    @if (Model.Addresses != null && Model.Addresses.Any())
+                    {
+                        @foreach (var address in Model.Addresses)
+                        {
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="selectedShippingAddressId" id="address-@address.Id" value="@address.Id" required />
+                                        <label class="form-check-label" for="address-@address.Id">
+                                            @* The code below assumes your AddressModel has these properties *@
+                                          @*   <strong>@address.FullName</strong><br /> *@
+                                            @address.AddressLine1, @address.City, @address.State<br />
+                                           @*  Phone: @address.PhoneNumber *@
+                                        </label>
+                                        <input class="form-check-input" type="radio" name="BillingAddressId" id="address-@address.Id" value="@address.Id" required />
+                                        <label class="form-check-label" for="address-@address.Id">
+                                            @* The code below assumes your AddressModel has these properties *@
+                                            @*   <strong>@address.FullName</strong><br /> *@
+                                            @address.AddressLine2, @address.City, @address.State<br />
+                                            @*  Phone: @address.PhoneNumber *@
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">No addresses found. Please add one.</div>
+                        <a asp-action="Create" asp-controller="Address" class="btn btn-primary mb-3">Add New Address</a>
+                    }
+
+                    <div class="mt-4">
+                        <h4>Payment</h4>
+                        <div class="card p-3">
+                            <p>Cash on Delivery (COD) is the only payment method available for this demo.</p>
+                        </div>
+                    </div>
+
+                    <hr />
+                    <button type="submit" class="btn btn-success btn-lg" @(Model.Addresses != null && Model.Addresses.Any() ? "" : "disabled")>Place Order</button>
+                </form>
+            </div>
+
+            <div class="col-md-5">
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Order Summary</h4>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            @* Corrected: Looping through Model.Cart.CartItems *@
+                            @foreach (var item in Model.Cart.CartItems)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>@item.ProductName (x@item.Quantity)</span>
+                                    <span>Rs. @(item.Price * item.Quantity).ToString("N2")</span>
+                                </li>
+                            }
+                        </ul>
+                        <hr />
+                        <div class="d-flex justify-content-between">
+                            <h5>Subtotal:</h5>
+                            @* Corrected: Accessing Subtotal from Model.Cart *@
+                            <h5>Rs. @Model.Cart.Subtotal.ToString("N2")</h5>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <h5>Shipping:</h5>
+                            <h5>Rs. 0.00</h5>
+                        </div>
+                        <hr />
+                        <div class="d-flex justify-content-between">
+                            <h4>Total:</h4>
+                            @* Corrected: Accessing Subtotal from Model.Cart *@
+                            <h4>Rs. @Model.Cart.Subtotal.ToString("N2")</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">Your cart is empty. Please add items to place an order.</div>
+        <a asp-action="Index" asp-controller="Product" class="btn btn-primary">Continue Shopping</a>
+    }
+</div>

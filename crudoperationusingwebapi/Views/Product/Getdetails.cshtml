@@ -1,0 +1,152 @@
+﻿@* @model IEnumerable<crudoperationusingwebapi.Models.Product.Product>
+
+@{
+    ViewData["Title"] = "Getdetails";
+}
+
+<h1>Getdetails</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Name)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Description)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Price)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.StockQuantity)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ImageUrl)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.DiscountPercentage)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.CategoryId)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.EntryBy)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Name)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Description)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Price)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.StockQuantity)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.ImageUrl)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.DiscountPercentage)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.CategoryId)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.EntryBy)
+            </td>
+            <td>
+                @Html.ActionLink("Edit", "Edit", new { /* id=item.PrimaryKey */ }) |
+                @Html.ActionLink("Details", "Details", new { /* id=item.PrimaryKey */ }) |
+                @Html.ActionLink("Delete", "Delete", new { /* id=item.PrimaryKey */ })
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
+ *@
+@model crudoperationusingwebapi.Models.Product.Product
+
+@{
+    ViewData["Title"] = "Product Specification";
+}
+
+<div class="container my-5">
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-header bg-primary text-white p-3">
+            <h4 class="mb-0"><i class="bi bi-info-circle"></i> @Model.Name</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Description:</strong> @Model.Description</p>
+                    <p><strong>Category ID:</strong> <span class="badge bg-secondary">@Model.CategoryId</span></p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p><strong>Discount:</strong> <span class="text-danger fw-bold">@Model.DiscountPercentage% OFF</span></p>
+                    <p><strong>Added By:</strong> @Model.EntryBy</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">Available Variants</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Color ID</th>
+                            <th>Size ID</th>
+                            <th>Price</th>
+                            <th>Stock Status</th>
+                            <th>Images</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var variant in Model.Variants)
+                        {
+                            <tr>
+                                <td>@variant.ColorId</td>
+                                <td>@variant.SizeId</td>
+                                <td class="fw-bold text-success">@variant.Price.ToString("C")</td>
+                                <td>
+                                    @if (variant.StockQuantity > 0)
+                                    {
+                                        <span class="badge bg-success">In Stock (@variant.StockQuantity)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Out of Stock</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="text-muted small">@variant.ImageUrls.Count Files Uploaded</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill">Back to List</a>
+        <a asp-action="Edit" asp-route-id="@Model.Name" class="btn btn-warning rounded-pill">Edit Product</a>
+    </div>
+</div>

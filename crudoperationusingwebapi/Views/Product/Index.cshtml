@@ -1,0 +1,144 @@
+﻿@model crudoperationusingwebapi.Models.Product.ProductCreateDto
+@{
+    ViewData["Title"] = "Create Product";
+}
+
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-dark text-white py-3">
+                    <h4 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Create New Product</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Index" method="post" enctype="multipart/form-data">
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-12">
+                                <h5 class="text-secondary border-bottom pb-2">General Information</h5>
+                            </div>
+                            <div class="col-md-8">
+                                <label asp-for="Name" class="form-label fw-bold">Product Name</label>
+                                <input asp-for="Name" class="form-control" placeholder="e.g. Classic Cotton Tee" />
+                                <span asp-validation-for="Name" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="CategoryId" class="form-label fw-bold">Category</label>
+                                <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+                                    <option value="">Select Category</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label asp-for="Description" class="form-label fw-bold">Description</label>
+                                <textarea asp-for="Description" class="form-control" rows="3" placeholder="Describe your product..."></textarea>
+                            </div>
+                            <div class="col-6">
+                                <label asp-for="DiscountPercentage" class="form-label fw-bold">DiscountPercentage</label>
+                                <textarea asp-for="DiscountPercentage" class="form-control" rows="3" placeholder="Discount Percentage"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                                <h5 class="text-secondary mb-0">Product Variants</h5>
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="addVariant()">
+                                    <i class="bi bi-plus-lg"></i> Add Variant
+                                </button>
+                            </div>
+
+                            <div id="variants-container">
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a asp-action="Index" class="btn btn-light px-4">Cancel</a>
+                            <button type="submit" class="btn btn-success px-5 shadow-sm">Save Product</button>
+                        </div>
+                    </form>
+                    <div class="card-footer bg-light text-end">
+                        <a asp-action="ProductList" class="btn btn-success px-4">All List</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background-color: #f8f9fa;
+    }
+
+    .variant-card {
+        transition: all 0.3s ease;
+    }
+
+        .variant-card:hover {
+            border-color: #0d6efd !important;
+        }
+
+    .form-control:focus, .form-select:focus {
+        box-shadow: none;
+        border-color: #0d6efd;
+    }
+</style>
+<script>
+    let index = 0;
+
+    function addVariant() {
+        const container = document.getElementById("variants-container");
+        const html = `
+        <div class="card mb-3 border-light-subtle shadow-sm variant-card" id="variant-${index}">
+            <div class="card-body bg-light">
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="badge bg-secondary">Variant #${index + 1}</span>
+                    <button type="button" class="btn-close" onclick="removeVariant(${index})" aria-label="Close"></button>
+                </div>
+                <div class="row g-2">
+                    <div class="col-md-3">
+                        <select name="Variants[${index}].ColorId" class="form-select form-select-sm">
+                            <option value="">Color</option>
+                            @foreach (var c in Model.Colors)
+                            {
+                                <option value="@c.Value">@c.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select name="Variants[${index}].SizeId" class="form-select form-select-sm">
+                            <option value="">Size</option>
+                            @foreach (var s in Model.Sizes)
+                            {
+                                <option value="@s.Value">@s.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <input name="Variants[${index}].Price" class="form-control form-select-sm" placeholder="Price ($)" type="number" step="0.01" />
+                    </div>
+                    <div class="col-md-3">
+                        <input name="Variants[${index}].StockQuantity" class="form-control form-select-sm" placeholder="Stock Qty" type="number" />
+                    </div>
+                    <div class="col-12 mt-2">
+                        <label class="small fw-bold text-muted">Upload Variant Images</label>
+                        <input type="file" name="Variants[${index}].Images" multiple class="form-control form-control-sm" accept="image/*" />
+                    </div>
+                </div>
+            </div>
+        </div>`;
+
+        container.insertAdjacentHTML("beforeend", html);
+        index++;
+    }
+
+    function removeVariant(id) {
+        const element = document.getElementById(`variant-${id}`);
+        element.remove();
+        // Note: In a production app, you might want to re-index the 'index'
+        // if your server-side binder expects strict sequential arrays (0, 1, 2).
+    }
+
+    // Initialize with one variant automatically
+    window.onload = addVariant;
+</script>

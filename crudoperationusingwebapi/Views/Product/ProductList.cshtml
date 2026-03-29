@@ -1,0 +1,165 @@
+﻿@model crudoperationusingwebapi.Models.Product.PaginatedProductViewModel
+@{
+    ViewData["Title"] = "Product Management";
+    var apiBaseUrl = "https://localhost:7057"; // Ensure this matches your API URL
+    var currentSearch = ViewData["CurrentSearch"] as string;
+}
+
+<style>
+    .variant-zoom-container {
+        overflow: hidden;
+        border-radius: 8px;
+        cursor: zoom-in;
+        background-color: #f8f9fa;
+        border: 1px solid #eee;
+        width: 120px;
+        height: 120px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .variant-zoom-img {
+        transition: transform 0.3s ease;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .variant-zoom-container:hover .variant-zoom-img {
+        transform: scale(1.5);
+    }
+
+    .badge-category {
+        background-color: #e9ecef;
+        color: #495057;
+        font-weight: 600;
+    }
+</style>
+
+<div class="container my-5">
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-header bg-primary text-white py-4 px-4">
+            <div class="row align-items-center">
+                <div class="col-md-4"><h3 class="mb-0 fw-bold">Products</h3></div>
+                <div class="col-md-5">
+                    <form asp-action="ProductList" method="get" class="d-flex">
+                        <input type="text" name="searchTerm" class="form-control rounded-pill me-2" placeholder="Search products..." value="@currentSearch" />
+                        <button type="submit" class="btn btn-dark rounded-pill px-4">Search</button>
+                    </form>
+                </div>
+                <div class="col-md-3 text-end"><a asp-action="Index" class="btn btn-light rounded-pill fw-bold">+ Add</a></div>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Product Name</th>
+                        <th>Category</th>
+                        <th>Discount</th>
+                        <th class="text-center">Variants</th>
+                        <th class="text-center pe-4">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Products)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <span class="fw-bold">@item.Name</span><br />
+                                <small class="text-muted">@item.Description</small>
+                            </td>
+                            <td><span class="badge badge-category">@item.CategoryName</span></td>
+                            <td>@item.DiscountPercentage%</td>
+                            <td class="text-center">
+                                <button class="btn btn-sm btn-outline-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#modal-@item.Id">
+                                    View (@item.Variants.Count)
+                                </button>
+                            </td>                          
+                            <td class="text-center pe-4">
+                                <div class="d-flex justify-content-center gap-2">
+                                    <a asp-action="Details"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-sm btn-warning d-flex align-items-center px-3 rounded-pill shadow-sm">
+                                        <i class="bi bi-pencil-square me-1"></i> Edit
+                                    </a>
+
+                                    <a asp-action="Delete"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-sm btn-danger d-flex align-items-center px-3 rounded-pill shadow-sm"
+                                       onclick="return confirm('Are you sure you want to delete @item.Name? This action cannot be undone.');">
+                                        <i class="bi bi-trash me-1"></i> Delete
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <nav class="d-flex justify-content-between align-items-center">
+        <span class="text-muted small">Total: @Model.TotalCount products</span>
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item @(Model.PageNumber == 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="ProductList" asp-route-pageNumber="@(Model.PageNumber - 1)" asp-route-searchTerm="@currentSearch">Prev</a>
+            </li>
+            <li class="page-item active"><a class="page-link">@Model.PageNumber</a></li>
+            <li class="page-item @(Model.Products.Count < Model.PageSize ? "disabled" : "")">
+                <a class="page-link" asp-action="ProductList" asp-route-pageNumber="@(Model.PageNumber + 1)" asp-route-searchTerm="@currentSearch">Next</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+@foreach (var item in Model.Products)
+{
+    <div class="modal fade" id="modal-@item.Id" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content border-0 rounded-4">
+                <div class="modal-header border-0 bg-light px-4">
+                    <h5 class="modal-title fw-bold">@item.Name - Variants</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    @if (item.Variants != null && item.Variants.Any())
+                    {
+                        @foreach (var variant in item.Variants)
+                        {
+                            <div class="card mb-3 border shadow-sm p-3">
+                                <div class="row align-items-center">
+                                    <div class="col-md-3 border-end">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <div class="rounded-circle border me-2" style="width: 20px; height: 20px; background-color: @variant.ColorCode;"></div>
+                                            <h6 class="mb-0 fw-bold">@variant.ColorName</h6>
+                                        </div>
+                                        <p class="mb-1 small">Size: @variant.SizeName</p>
+                                        <p class="mb-1 small">Stock: @variant.StockQuantity</p>
+                                        <h5 class="text-primary fw-bold">Rs. @variant.Price.ToString("N0")</h5>
+                                    </div>
+                                    <div class="col-md-9 ps-4">
+                                        <div class="d-flex flex-wrap gap-2">
+                                            @foreach (var img in variant.ImageUrls)
+                                            {
+                                                <div class="variant-zoom-container">
+                                                    <img src="@($"{apiBaseUrl}{img}")" class="variant-zoom-img" alt="Product Image" />
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-center text-muted py-4">No variants found for this product.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}

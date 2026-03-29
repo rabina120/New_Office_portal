@@ -1,0 +1,88 @@
+﻿@model crudoperationusingwebapi.Models.Customers
+
+@{
+    ViewData["Title"] = "Create";
+}
+<div class="row">
+    <div class="col-md-6"></div>
+   
+
+        <div class="col-md-6 col-lg-5 justify-content-center">
+
+            <div class="card shadow-sm" style="min-height: 350px;">
+                    <div class="card-body p-4">
+                <h3 class="card-title text-center mb-4">
+                    Sign Up
+                </h3>
+
+                @if (TempData["Success"] != null)
+                {
+                    <div class="d-flex justify-content-center">
+                        <div class="alert alert-success alert-dismissible fade show text-center w-100" role="alert" style="position: relative; z-index: 1;">
+                            @TempData["Success"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    </div>
+                }
+
+                        <form asp-action="Create">
+                            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="firstName" class="form-label"></label>
+                                <input asp-for="firstName" class="form-control" />
+                                <span asp-validation-for="firstName" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="lastName" class="form-label"></label>
+                                <input asp-for="lastName" class="form-control" />
+                                <span asp-validation-for="lastName" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="email" class="form-label"></label>
+                                <input asp-for="email" class="form-control" />
+                                <span asp-validation-for="email" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="phoneNumber" class="form-label"></label>
+                                <input asp-for="phoneNumber" class="form-control" />
+                                <span asp-validation-for="phoneNumber" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="dateOfBirth" class="form-label"></label>
+                                <input asp-for="dateOfBirth" class="form-control" type="date" />
+                                <span asp-validation-for="dateOfBirth" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group mb-4">
+                                <label asp-for="password" class="form-label"></label>
+                                <input asp-for="password" class="form-control" type="password" />
+                                <span asp-validation-for="password" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group text-center">
+                                <input type="submit" value="Register" class="btn btn-primary w-50 py-2" />
+                            </div>
+                        </form>
+
+                        <div class="text-center mt-3">
+                            <a asp-action="loginCustomer" class="text-decoration-none">Already have an account? Login</a>
+                        </div>
+                    </div>
+                </div>
+             
+     
+    </div>
+   @*  </div> *@
+</div>
+
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

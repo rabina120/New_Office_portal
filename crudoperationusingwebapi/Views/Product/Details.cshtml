@@ -1,0 +1,290 @@
+﻿@* @model crudoperationusingwebapi.Models.Product.ProductResponseDTO
+ 
+@{
+    ViewData["Title"] = Model.Name;
+    var apiBaseUrl = "https://localhost:7057/"; 
+    var firstVariant = Model.Variants.FirstOrDefault();
+}
+
+<div class="container mt-5">
+    <div class="row">
+
+
+        <form>
+            <div class="form-group">
+                <label for="ProductName">Product Name</label>
+                <h2>@Model.Name</h2>
+                <input type="text" class="form-control" id="ProductName" aria-describedby="emailProductNameHelp" placeholder="Enter ProductName">
+                <small id="ProductName" class="form-text text-muted">We'll never share your email with anyone else.</small>
+            </div>
+            <div class="form-group">
+                <label for="CategoryName">CategoryName</label>
+                <h2>@Model.CategoryName</h2>
+                <input type="text" class="form-control" id="CategoryName" placeholder="CategoryName">
+            </div>
+            <div class="form-check">
+                <h2>@Model.DiscountPercentage</h2>
+                <input type="text" class="form-check-input" id="DiscountPercentage">
+                <label class="form-check-label" for="DiscountPercentage">DiscountPercentage</label>
+            </div>
+            @foreach(var item in Model.Variants){
+                <div>
+                    <div class="form-group">
+                        <label for="ProductName">Color Name</label>
+                        <h2>@Model.Variants.GroupBy(v => v.ColorName</h2>
+                        <input type="text" class="form-control" id="ColorName" aria-describedby="ColorName" placeholder="Enter ProductName">
+                    </div>
+                     <div class="form-group">
+                        <label for="ProductName">size Name</label>
+                        <h2>@Model.Variants.GroupBy(v => v.SizeName</h2>
+                        <input type="text" class="form-control" id="ColorName" aria-describedby="ColorName" placeholder="Enter ProductName">
+                    </div>
+                    <div class="form-group">
+                        <h2>@Model.Variants.GroupBy(v=v.imaheurl)</h2>
+                        <input type="text" class="form-check-input" id="DiscountPercentage">
+                        <label class="form-check-label" for="DiscountPercentage">DiscountPercentage</label>
+                    </div>
+                </div>
+
+            }
+
+
+            <button type="submit" class="btn btn-primary">Submit</button>
+        </form>
+
+
+
+
+
+
+
+
+        <div class="col-md-5">
+            <div class="main-img-container mb-3 shadow-sm border rounded">
+                @if (firstVariant?.ImageUrls.Any() == true)
+                {
+                    <img id="mainImage" src="@apiBaseUrl@firstVariant.ImageUrls[0]" class="img-fluid w-100" style="height: 450px; object-fit: contain;" />
+                }
+            </div>
+            <div class="d-flex gap-2 overflow-auto">
+                @foreach (var v in Model.Variants)
+                {
+                    @foreach (var img in v.ImageUrls)
+                    {
+                        <img src="@apiBaseUrl@img" class="border rounded" style="width: 70px; height: 70px; cursor: pointer; object-fit: cover;" 
+                             onclick="document.getElementById('mainImage').src=this.src" />
+                    }
+                }
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <h2 class="fw-bold">@Model.Name</h2>
+            <p class="text-muted small">Category: @Model.CategoryName | Added by: @Model.EntryBy</p>
+            
+            <h3 class="text-success fw-bold" id="priceTag">
+                ₹ @(firstVariant?.Price.ToString("N2") ?? "0.00")
+            </h3>
+
+            <div class="my-4">
+                <h6>Available Colors</h6>
+                <div class="d-flex gap-2">
+                    @foreach (var colorGroup in Model.Variants.GroupBy(v => v.ColorName))
+                    {
+                        var info = colorGroup.First();
+                        <button class="btn btn-outline-dark rounded-circle p-0" 
+                                style="width: 35px; height: 35px; background-color: @info.ColorCode;" 
+                                title="@info.ColorName"></button>
+                    }
+                </div>
+            </div>
+
+            <div class="my-4">
+                <h6>Select Size</h6>
+                <div class="d-flex gap-2">
+                    @foreach (var sizeGroup in Model.Variants.GroupBy(v => v.SizeName))
+                    {
+                        <button class="btn btn-sm btn-outline-secondary">@sizeGroup.Key</button>
+                    }
+                </div>
+            </div>
+
+            <p class="mt-4">@Model.Description</p>
+
+            <div class="mt-5">
+                <button class="btn btn-dark px-5 py-2 fw-bold rounded-pill">ADD TO CART</button>
+            </div>
+        </div>
+    </div>
+</div> *@
+@model crudoperationusingwebapi.Models.Product.ProductUpdateDTO
+@{
+    // Ensure this matches your API project's actual URL
+    var apiBaseUrl = "https://localhost:7057";
+}
+<div class="container py-5">
+    <form asp-action="Details" method="post" enctype="multipart/form-data">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold"><i class="bi bi-pencil-square me-2"></i>Edit Product</h2>
+            <div>
+                <a asp-action="Index" class="btn btn-outline-secondary rounded-pill me-2">Cancel</a>
+                <button type="submit" class="btn btn-primary rounded-pill px-5 shadow">Update Product</button>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="Name" class="form-label fw-bold small text-muted">PRODUCT NAME</label>
+                        <input asp-for="Name" class="form-control form-control-lg bg-light border-0" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="CategoryId" class="form-label fw-bold small text-muted">CATEGORY</label>
+                        <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select form-select-lg bg-light border-0"></select>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Description" class="form-label fw-bold small text-muted">Description</label>
+                        <input asp-for="Description" class="form-control form-control-lg bg-light border-0" />
+                    </div>
+                     <div class="col-md-4">
+                        <label asp-for="DiscountPercentage" class="form-label fw-bold small text-muted">Discount Percentage</label>
+                        <input asp-for="DiscountPercentage" class="form-control form-control-lg bg-light border-0" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h5 class="fw-bold mb-3 text-secondary">Product Variants</h5>
+        @for (int i = 0; i < Model.Variants.Count; i++)
+        {
+            <div class="card shadow-sm border-0 rounded-4 mb-4 overflow-hidden">
+                <div class="row g-0">
+                    <div class="col-md-3 bg-light p-4 border-end">
+                        <input type="hidden" asp-for="@Model.Variants[i].VariantId" />
+                        <label class="small fw-bold text-muted mb-1">COLOR</label>
+                        <select asp-for="@Model.Variants[i].ColorId" asp-items="Model.Colors" class="form-select mb-3"></select>
+
+                        <label class="small fw-bold text-muted mb-1">SIZE</label>
+                        <select asp-for="@Model.Variants[i].SizeId" asp-items="Model.Sizes" class="form-select mb-3"></select>
+
+                        <label class="small fw-bold text-muted mb-1">PRICE (₹)</label>
+                        <input asp-for="@Model.Variants[i].Price" class="form-control mb-3" />
+
+                        <label class="small fw-bold text-muted mb-1">STOCK</label>
+                        <input asp-for="@Model.Variants[i].StockQuantity" class="form-control" />
+                    </div>
+
+                    <div class="col-md-9 p-4">
+    <label class="small fw-bold text-muted mb-3 d-block">IMAGES (Drag to replace or upload new)</label>
+    <div class="d-flex flex-wrap gap-4">
+        
+        @* 1. Render Existing Images *@
+        @for (int j = 0; j < Model.Variants[i].ImageUrls.Count; j++)
+        {
+            var currentImgPath = Model.Variants[i].ImageUrls[j];
+            var fullImgUrl = currentImgPath.StartsWith("http") ? currentImgPath : $"{apiBaseUrl}/{currentImgPath.TrimStart('/')}";
+
+            <div class="drop-zone position-relative rounded-3 text-center border-2 border-dashed p-2"
+                 style="width: 140px; border: 2px dashed #ced4da;"
+                 ondragover="onDragOver(event, this)"
+                 ondragleave="onDragLeave(this)"
+                 ondrop="onDrop(event, this, 'file_@(i)_@(j)', 'preview_@(i)_@(j)')">
+
+                <div class="variant-zoom-container mb-2" style="height: 110px; overflow: hidden;">
+                    <img id="preview_@(i)_@(j)" src="@fullImgUrl" class="rounded shadow-sm w-100 h-100" style="object-fit: cover;" />
+                </div>
+
+                @* Keep track of the old path *@
+                <input type="hidden" name="Variants[@i].ImageUrls[@j]" value="@currentImgPath" />
+                
+                <input type="file" id="file_@(i)_@(j)" name="replace_file_@(i)_@(j)" class="d-none" onchange="onFileSelected(this, 'preview_@(i)_@(j)')" />
+                <label for="file_@(i)_@(j)" class="btn btn-xs btn-dark rounded-pill py-0 px-2 small">Change</label>
+            </div>
+        }
+
+        @* 2. The "Upload New" Slot (Shows if images are missing or to add extra) *@
+        @{ int nextIndex = Model.Variants[i].ImageUrls.Count; }
+        <div class="drop-zone position-relative rounded-3 text-center border-2 border-dashed p-2"
+             style="width: 140px; border: 2px dashed #0d6efd; background-color: #f8f9fa;"
+             ondragover="onDragOver(event, this)"
+             ondragleave="onDragLeave(this)"
+             ondrop="onDrop(event, this, 'file_@(i)_@(nextIndex)', 'preview_@(i)_@(nextIndex)')">
+
+            <div class="variant-zoom-container mb-2" style="height: 110px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                <img id="preview_@(i)_@(nextIndex)" src="" class="rounded shadow-sm w-100 h-100 d-none" style="object-fit: cover;" />
+                <i id="icon_@(i)_@(nextIndex)" class="bi bi-plus-circle fs-1 text-primary"></i>
+            </div>
+
+            <input type="file" id="file_@(i)_@(nextIndex)" name="replace_file_@(i)_@(nextIndex)" class="d-none" 
+                   onchange="onFileSelected(this, 'preview_@(i)_@(nextIndex)'); document.getElementById('icon_@(i)_@(nextIndex)').classList.add('d-none'); document.getElementById('preview_@(i)_@(nextIndex)').classList.remove('d-none');" />
+            
+            <label for="file_@(i)_@(nextIndex)" class="btn btn-xs btn-primary rounded-pill py-0 px-2 small">Upload New</label>
+        </div>
+    </div>
+</div>
+                </div>
+            </div>
+        }
+    </form>
+</div>
+
+<style>
+    body {
+        background-color: #f3f4f6;
+    }
+
+    .drop-zone:hover {
+        border-color: #0d6efd !important;
+        background-color: #f8faff;
+    }
+
+    .drag-active {
+        border-color: #198754 !important;
+        background-color: #e8f5e9 !important;
+        transform: scale(1.05);
+    }
+
+    .btn-xs {
+        font-size: 0.7rem;
+    }
+</style>
+
+<script>
+    function onFileSelected(input, previewId) {
+        if (input.files && input.files[0]) {
+            displayPreview(input.files[0], previewId);
+        }
+    }
+
+    function onDragOver(e, el) {
+        e.preventDefault();
+        el.classList.add('drag-active');
+    }
+
+    function onDragLeave(el) {
+        el.classList.remove('drag-active');
+    }
+
+    function onDrop(e, el, inputId, previewId) {
+        e.preventDefault();
+        el.classList.remove('drag-active');
+
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            const input = document.getElementById(inputId);
+            input.files = files; // Essential: Links the dropped file to the form input
+            displayPreview(files[0], previewId);
+        }
+    }
+
+    function displayPreview(file, previewId) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById(previewId).src = e.target.result;
+        }
+        reader.readAsDataURL(file);
+    }
+</script>
